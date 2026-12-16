@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    // پس از اولین ورود مالک، UID را جایگزین کنید.
+    function isOwner() { return signedIn() && request.auth.uid == "PASTE_OWNER_UID_HERE"; }
+    function isAdmin() {
+      return isOwner() ||
+        (signedIn() &&
+         exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.active == true);
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+    match /orders/{orderId} {
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.keys().hasAll(['userId','buyerName','phone','address','items','total','status'])
+        && request.resource.data.status == 'new';
+      allow read: if isAdmin() || (signedIn() && resource.data.userId == request.auth.uid);
+      allow update, delete: if isAdmin();
+    }
+    match /admins/{uid} {
+      // هر کاربر فقط سند نقش خودش را برای تشخیص دسترسی می‌خواند؛ مالک همه را می‌بیند.
+      allow read: if isOwner() || (signedIn() && request.auth.uid == uid);
+      allow create, update, delete: if isOwner() && uid != "PASTE_OWNER_UID_HERE";
+    }
+    match /users/{uid} {
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email','displayName']);
+      allow read: if isOwner();
+      allow delete: if isOwner() && uid != "PASTE_OWNER_UID_HERE";
+    }
+  }
+}

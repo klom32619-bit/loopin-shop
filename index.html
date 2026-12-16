@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LOOPIN | فروشگاه</title>
+<meta name="description" content="فروشگاه آنلاین LOOPIN">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+:root{--bg:#f7f7f7;--fg:#111;--muted:#777;--line:#e5e5e5;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:Vazirmatn,Arial,sans-serif}
+header{background:#090909;color:#fff;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:5}
+.logo{font-size:25px;font-weight:800;letter-spacing:3px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{border:1px solid #111;background:#111;color:#fff;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer}
+button.light,.btn.light{background:#fff;color:#111;border-color:#aaa}button.danger{background:#8c1717;border-color:#8c1717}
+main{max-width:1100px;margin:26px auto;padding:0 16px}.hero{background:#111;color:white;padding:35px 25px;border-radius:16px;margin-bottom:22px}
+.hero h1{font-size:30px;margin:0 0 8px}.muted{color:var(--muted)}.hero p{color:#ccc;margin:0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.toolbar input,.toolbar select,input,textarea,select{font:inherit;padding:10px;border:1px solid #ccc;border-radius:8px;background:#fff;max-width:100%}
+.toolbar input{flex:1;min-width:170px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden}.card img{width:100%;height:190px;object-fit:cover;background:#eee}.cardbody{padding:13px}.card h3{margin:0 0 7px;font-size:17px}.price{font-weight:700}.old{text-decoration:line-through;color:#999;font-size:13px;margin-left:8px}.sale{color:#a11616;font-size:12px;font-weight:700}
+section.panel{background:#fff;border:1px solid var(--line);padding:18px;border-radius:14px;margin:20px 0}
+.hidden{display:none!important}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row button{flex:0 0 auto}.field{display:flex;flex-direction:column;gap:5px;margin:9px 0}.field input,.field textarea,.field select{width:100%}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:right;padding:10px;border-bottom:1px solid var(--line)}.notice{padding:12px;background:#f0f0f0;border-radius:9px;margin:12px 0}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+footer{text-align:center;color:#888;padding:30px}
+@media(max-width:600px){header{padding:12px 4%}.logo{font-size:20px}.hero h1{font-size:24px}.card img{height:160px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="logo">LOOPIN</div><div class="actions">
+<button class="light" id="loginBtn">ورود با گوگل</button><button class="light hidden" id="logoutBtn">خروج</button>
+<button class="light" id="cartBtn">سبد خرید <span id="cartCount">0</span></button><button class="light hidden" id="adminBtn">مدیریت</button>
+</div></header>
+<main>
+<div class="hero"><h1>LOOPIN STORE</h1><p>انتخابی متفاوت، خریدی ساده.</p></div>
+<div class="toolbar"><input id="search" placeholder="جست‌وجوی محصول..."><select id="category"><option value="">همه دسته‌ها</option></select></div>
+<div id="status" class="notice">برای دیدن محصولات کمی صبر کنید…</div>
+<div id="products" class="grid"></div>
+
+<section id="cartPanel" class="panel hidden"><div class="row"><h2>سبد خرید</h2><button class="light" id="closeCart">بستن</button></div><div id="cartItems"></div><p id="cartTotal"></p>
+<div class="field"><label>نام و نام خانوادگی</label><input id="buyerName"></div><div class="field"><label>شماره تماس</label><input id="buyerPhone" inputmode="tel"></div><div class="field"><label>نشانی تحویل</label><textarea id="buyerAddress" rows="2"></textarea></div><button id="placeOrder">ثبت سفارش</button>
+</section>
+
+<section id="adminPanel" class="panel hidden">
+<div class="row"><h2>پنل مدیریت LOOPIN</h2><button class="light" id="closeAdmin">بستن</button></div>
+<div id="adminInfo" class="notice"></div>
+<div class="tabs"><button class="light" data-tab="productsTab">محصولات</button><button class="light" data-tab="ordersTab">سفارش‌ها</button><button class="light hidden" id="adminsTabBtn" data-tab="adminsTab">مدیریت ادمین‌ها</button></div>
+<div id="productsTab">
+<h3 id="formTitle">افزودن محصول</h3><input type="hidden" id="productId">
+<div class="field"><label>نام محصول</label><input id="pName"></div><div class="field"><label>توضیحات</label><textarea id="pDesc"></textarea></div>
+<div class="row"><div class="field"><label>قیمت (تومان)</label><input id="pPrice" type="number" min="0"></div><div class="field"><label>موجودی</label><input id="pStock" type="number" min="0" value="0"></div></div>
+<div class="field"><label>دسته‌بندی</label><input id="pCategory" placeholder="مثلاً لباس"></div><div class="field"><label>آدرس عکس محصول (URL)</label><input id="pImage" type="url" placeholder="https://..."></div>
+<div class="row"><div class="field"><label>نوع تخفیف</label><select id="pDiscountType"><option value="none">بدون تخفیف</option><option value="percent">درصدی</option><option value="amount">مبلغ ثابت</option></select></div><div class="field"><label>مقدار تخفیف</label><input id="pDiscount" type="number" min="0" value="0"></div></div>
+<div class="row"><button id="saveProduct">ذخیره محصول</button><button class="light" id="resetProduct">پاک‌کردن فرم</button></div>
+<h3>فهرست محصولات</h3><div id="adminProducts"></div>
+</div>
+<div id="ordersTab" class="hidden"><h3>سفارش‌ها</h3><div id="ordersList"></div></div>
+<div id="adminsTab" class="hidden"><h3>مدیریت ادمین‌ها</h3><p class="muted">فقط مالک اصلی می‌تواند مدیر اضافه یا حذف کند.</p><div class="field"><label>ایمیل حساب گوگل مدیر جدید</label><input id="newAdminEmail" type="email"></div><button id="addAdmin">افزودن ادمین</button><div id="adminsList"></div></div>
+</section>
+</main><footer>LOOPIN © فروشگاه آنلاین</footer>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDoc, getDocs, addDoc, setDoc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// این مقادیر، تنظیمات عمومی اپ وب Firebase هستند.
+const firebaseConfig = {
+ apiKey:"AIzaSyAnAngNGsOaOHOGFTEjgmen59Dx4e9v2hA",
+ authDomain:"loopin-shop.firebaseapp.com",
+ projectId:"loopin-shop",
+ storageBucket:"loopin-shop.firebasestorage.app",
+ messagingSenderId:"6729217066",
+ appId:"1:6729217066:web:637392c3815674f9c2bf53"
+};
+
+// پس از اولین ورود مالک، UID او را اینجا قرار دهید و همین UID را در firestore.rules نیز وارد کنید.
+const OWNER_UID = "PASTE_OWNER_UID_HERE";
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app);
+const $=id=>document.getElementById(id);
+let user=null, isAdmin=false, isOwner=false, products=[], cart=JSON.parse(localStorage.getItem("loopin_cart")||"[]");
+const money=n=>new Intl.NumberFormat("fa-IR").format(Math.round(n||0))+" تومان";
+const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function finalPrice(p){let price=Number(p.price||0),d=Number(p.discount||0);if(p.discountType==="percent")price*=1-Math.min(d,100)/100;else if(p.discountType==="amount")price-=d;return Math.max(0,Math.round(price))}
+function cartSave(){localStorage.setItem("loopin_cart",JSON.stringify(cart));$("cartCount").textContent=cart.reduce((a,x)=>a+x.qty,0)}
+async function loadProducts(){try{const snap=await getDocs(collection(db,"products"));products=snap.docs.map(d=>({id:d.id,...d.data()}));renderProducts();renderAdminProducts()}catch(e){$("status").textContent="خطا در دریافت محصولات: "+e.message}}
+function renderProducts(){let term=$("search").value.trim().toLowerCase(),cat=$("category").value;let cats=[...new Set(products.map(p=>p.category).filter(Boolean))];$("category").innerHTML='<option value="">همه دسته‌ها</option>'+cats.map(c=>`<option>${safe(c)}</option>`).join("");$("category").value=cat;
+let list=products.filter(p=>(!term||(p.name||"").toLowerCase().includes(term)||(p.description||"").toLowerCase().includes(term))&&(!cat||p.category===cat));
+$("status").classList.toggle("hidden",list.length>0);$("status").textContent=list.length?"":"هنوز محصولی ثبت نشده است.";
+$("products").innerHTML=list.map(p=>{let fp=finalPrice(p),discounted=fp<Number(p.price||0);return `<article class="card"><img src="${safe(p.imageUrl||"")}" alt="${safe(p.name)}" onerror="this.style.display='none'"><div class="cardbody"><h3>${safe(p.name)}</h3><p class="muted">${safe(p.description||"")}</p>${discounted?`<span class="old">${money(p.price)}</span><span class="sale">${p.discountType==="percent"?safe(p.discount)+"٪ تخفیف":"تخفیف ویژه"}</span>`:""}<p class="price">${money(fp)}</p><p class="muted">موجودی: ${money(p.stock||0).replace(" تومان","")}</p><button data-add="${p.id}" ${Number(p.stock||0)<=0?"disabled":""}>افزودن به سبد</button></div></article>`}).join("");
+document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{let p=products.find(x=>x.id===b.dataset.add),item=cart.find(x=>x.id===p.id);if(item)item.qty++;else cart.push({id:p.id,qty:1});cartSave();alert("به سبد خرید اضافه شد.")})}
+function renderCart(){$("cartItems").innerHTML=cart.map(x=>{let p=products.find(y=>y.id===x.id);return p?`<div class="row"><span>${safe(p.name)} × ${x.qty}</span><b>${money(finalPrice(p)*x.qty)}</b><button class="danger" data-remove="${p.id}">حذف</button></div>`:""}).join("");$("cartTotal").textContent="جمع کل: "+money(cart.reduce((s,x)=>{let p=products.find(y=>y.id===x.id);return s+(p?finalPrice(p)*x.qty:0)},0));document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{cart=cart.filter(x=>x.id!==b.dataset.remove);cartSave();renderCart()})}
+async function checkRole(){isOwner=!!user&&user.uid===OWNER_UID;isAdmin=isOwner;if(user&&!isOwner){let s=await getDoc(doc(db,"admins",user.uid));isAdmin=s.exists()&&s.data().active===true}
+$("adminBtn").classList.toggle("hidden",!isAdmin);$("adminInfo").textContent=isOwner?"مالک اصلی":"مدیر فروشگاه";$("adminsTabBtn").classList.toggle("hidden",!isOwner)}
+$("loginBtn").onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){alert("ورود انجام نشد: "+e.message)}};
+$("logoutBtn").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{user=u;$("loginBtn").classList.toggle("hidden",!!u);$("logoutBtn").classList.toggle("hidden",!u);await checkRole();});
+$("cartBtn").onclick=()=>{$("cartPanel").classList.remove("hidden");renderCart()};$("closeCart").onclick=()=>$("cartPanel").classList.add("hidden");
+$("adminBtn").onclick=async()=>{$("adminPanel").classList.remove("hidden");await loadProducts();await loadOrders();if(isOwner)loadAdmins()};
+$("closeAdmin").onclick=()=>$("adminPanel").classList.add("hidden");
+$("search").oninput=renderProducts;$("category").onchange=renderProducts;
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{["productsTab","ordersTab","adminsTab"].forEach(id=>$(id).classList.toggle("hidden",id!==b.dataset.tab));});
+function resetForm(){["productId","pName","pDesc","pPrice","pStock","pCategory","pImage"].forEach(id=>$(id).value="");$("pDiscountType").value="none";$("pDiscount").value="0";$("formTitle").textContent="افزودن محصول"}
+$("resetProduct").onclick=resetForm;
+$("saveProduct").onclick=async()=>{if(!isAdmin)return alert("دسترسی ندارید");let name=$("pName").value.trim(),price=Number($("pPrice").value);if(!name||price<0||!Number.isFinite(price))return alert("نام و قیمت معتبر وارد کنید.");let data={name,description:$("pDesc").value.trim(),price,stock:Math.max(0,Number($("pStock").value)||0),category:$("pCategory").value.trim(),imageUrl:$("pImage").value.trim(),discountType:$("pDiscountType").value,discount:Math.max(0,Number($("pDiscount").value)||0),updatedAt:serverTimestamp()};try{let id=$("productId").value;if(id)await updateDoc(doc(db,"products",id),data);else await addDoc(collection(db,"products"),{...data,createdAt:serverTimestamp()});resetForm();await loadProducts();alert("محصول ذخیره شد.")}catch(e){alert("خطا: "+e.message)}};
+function renderAdminProducts(){$("adminProducts").innerHTML=products.map(p=>`<div class="row" style="border-bottom:1px solid #ddd;padding:8px 0"><span>${safe(p.name)} — ${money(p.price)}</span><button class="light" data-edit="${p.id}">ویرایش</button><button class="danger" data-del="${p.id}">حذف</button></div>`).join("");document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>{let p=products.find(x=>x.id===b.dataset.edit);$("productId").value=p.id;$("pName").value=p.name||"";$("pDesc").value=p.description||"";$("pPrice").value=p.price||0;$("pStock").value=p.stock||0;$("pCategory").value=p.category||"";$("pImage").value=p.imageUrl||"";$("pDiscountType").value=p.discountType||"none";$("pDiscount").value=p.discount||0;$("formTitle").textContent="ویرایش محصول";window.scrollTo({top:$("adminPanel").offsetTop,behavior:"smooth"})});document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("این محصول حذف شود؟")){await deleteDoc(doc(db,"products",b.dataset.del));await loadProducts()}})}
+$("placeOrder").onclick=async()=>{if(!user)return alert("برای ثبت سفارش ابتدا با گوگل وارد شوید.");if(!cart.length)return alert("سبد خرید خالی است.");let name=$("buyerName").value.trim(),phone=$("buyerPhone").value.trim(),address=$("buyerAddress").value.trim();if(!name||!phone||!address)return alert("نام، شماره تماس و نشانی را کامل کنید.");let items=cart.map(x=>{let p=products.find(y=>y.id===x.id);return p?{productId:p.id,name:p.name,quantity:x.qty,unitPrice:finalPrice(p)}:null}).filter(Boolean);let total=items.reduce((s,x)=>s+x.quantity*x.unitPrice,0);try{await addDoc(collection(db,"orders"),{userId:user.uid,email:user.email||"",buyerName:name,phone,address,items,total,status:"new",createdAt:serverTimestamp()});cart=[];cartSave();renderCart();alert("سفارش شما ثبت شد.");$("cartPanel").classList.add("hidden")}catch(e){alert("ثبت سفارش ناموفق بود: "+e.message)}};
+async function loadOrders(){if(!isAdmin)return;let s=await getDocs(collection(db,"orders"));let rows=s.docs.map(d=>({id:d.id,...d.data()}));$("ordersList").innerHTML=rows.map(o=>`<section class="notice"><b>${safe(o.buyerName||"مشتری")}</b> — ${money(o.total)}<p>${safe(o.phone||"")} | ${safe(o.address||"")}</p><p>وضعیت: <select data-status="${o.id}"><option value="new">جدید</option><option value="processing">در حال آماده‌سازی</option><option value="sent">ارسال‌شده</option><option value="done">تکمیل‌شده</option><option value="cancelled">لغوشده</option></select></p><small>${(o.items||[]).map(i=>safe(i.name)+" × "+i.quantity).join("، ")}</small></section>`).join("")||"هنوز سفارشی ثبت نشده.";document.querySelectorAll("[data-status]").forEach(el=>{el.value=rows.find(o=>o.id===el.dataset.status)?.status||"new";el.onchange=async()=>{await updateDoc(doc(db,"orders",el.dataset.status),{status:el.value});alert("وضعیت سفارش به‌روزرسانی شد.")}})}
+$("addAdmin").onclick=async()=>{if(!isOwner)return;let email=$("newAdminEmail").value.trim().toLowerCase();if(!email)return alert("ایمیل را وارد کنید.");try{let s=await getDocs(collection(db,"users"));let match=s.docs.find(d=>(d.data().email||"").toLowerCase()===email);if(!match)return alert("این کاربر هنوز با گوگل وارد سایت نشده است. ابتدا یک‌بار وارد شود.");await setDoc(doc(db,"admins",match.id),{email,active:true,createdAt:serverTimestamp()});$("newAdminEmail").value="";loadAdmins();alert("ادمین اضافه شد.")}catch(e){alert("خطا: "+e.message)}};
+async function loadAdmins(){if(!isOwner)return;let s=await getDocs(collection(db,"admins"));$("adminsList").innerHTML=s.docs.map(d=>`<div class="row notice"><span>${safe(d.data().email||d.id)}</span><button class="danger" data-admin-del="${d.id}">حذف دسترسی</button></div>`).join("")||"ادمین دیگری ثبت نشده.";document.querySelectorAll("[data-admin-del]").forEach(b=>b.onclick=async()=>{if(b.dataset.adminDel===OWNER_UID)return alert("مالک اصلی قابل حذف نیست.");if(confirm("دسترسی این ادمین حذف شود؟")){await deleteDoc(doc(db,"admins",b.dataset.adminDel));loadAdmins()}})}
+// برای امکان پیدا کردن UID کاربران جهت مدیریت ادمین، پس از ورود، پروفایل حداقلی در users ثبت می‌شود.
+onAuthStateChanged(auth,async u=>{if(u){try{await setDoc(doc(db,"users",u.uid),{email:u.email||"",displayName:u.displayName||""},{merge:true})}catch(e){console.warn(e)}}});
+cartSave();loadProducts();
+</script>
+</body></html>
